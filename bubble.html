@@ -16,12 +16,14 @@
   .arredondado{border-radius:28px}.arredondado #inner{border-radius:23px}
   .hexagono,.hexagono #inner{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
 </style>
-<div id="frame"><div id="inner"><video autoplay muted playsinline></video><div id="msg">À espera do telemóvel…<br>(passe o rato para ver os botões)</div><div id="bar"><button data-a="small" title="Diminuir">−</button><button data-a="big" title="Aumentar">+</button><button data-a="next" title="Mudar formato">◇</button><button data-a="menu" title="Opções">⋯</button></div></div></div>
+<div id="frame"><div id="inner"><video autoplay muted playsinline></video><div id="msg"></div><div id="bar"><button data-a="small">−</button><button data-a="big">+</button><button data-a="next">◇</button><button data-a="menu">⋯</button></div></div></div>
 <script>
 const { ipcRenderer: ipc } = require('electron');
 const frame = document.getElementById('frame'), video = document.querySelector('video'), msg = document.getElementById('msg');
-let pc;
+let pc, t = require('./textos').pt.bubble, state = 'wait';
 ipc.on('cfg', (_, c) => {
+  t = require('./textos')[c.lang || 'pt'].bubble;
+  msg.textContent = t[state];
   frame.className = c.shape;
   frame.style.background = c.border || 'transparent';
   frame.style.padding = c.border ? '5px' : '0';
@@ -35,7 +37,7 @@ ipc.on('offer', async (_, id, offer) => {
     const ok = conn.connectionState === 'connected';
     msg.hidden = ok;
     if (ok) ipc.send('connected');
-    else msg.textContent = 'Sem ligação. Verifique o telemóvel.';
+    else msg.textContent = t[state = 'lost'];
   };
   await conn.setRemoteDescription(offer);
   await conn.setLocalDescription(await conn.createAnswer());

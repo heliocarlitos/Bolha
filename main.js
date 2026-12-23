@@ -1,19 +1,21 @@
-const { app, BrowserWindow, ipcMain, Menu, screen, globalShortcut, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, screen, globalShortcut, dialog, shell } = require('electron');
 const https = require('https'), fs = require('fs'), os = require('os'), path = require('path');
 const crypto = require('crypto'), selfsigned = require('selfsigned'), QR = require('qrcode');
+const T = require('./textos');
+const REPO = 'https://github.com/heliocarlitos/Bolha';
+const ICON = path.join(__dirname, 'icon.png');
 app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns');
 
 const PORT = 8443;
 // proporção = largura / altura
-const SHAPES = { circulo: ['Círculo', 1], arredondado: ['Retângulo arredondado', 16 / 9], quadrado: ['Quadrado', 1],
-  horizontal: ['Retângulo 16:9', 16 / 9], vertical: ['Vertical 9:16', 9 / 16], hexagono: ['Hexágono', 1.1547] };
+const SHAPES = { circulo: 1, arredondado: 16 / 9, quadrado: 1, horizontal: 16 / 9, vertical: 9 / 16, hexagono: 1.1547 };
 let bubble, setup, cfg, token, drag, seq = 0;
 const waiting = new Map();
 const file = n => path.join(app.getPath('userData'), n);
 const save = () => fs.writeFileSync(file('config.json'), JSON.stringify(cfg));
 
 function load() {
-  cfg = { shape: 'circulo', size: 320, mirror: true, border: '#ffffff', zoom: 1 };
+  cfg = { shape: 'circulo', size: 320, mirror: true, border: '#ffffff', zoom: 1, lang: 'pt', uizoom: 1 };
   try { Object.assign(cfg, JSON.parse(fs.readFileSync(file('config.json')))); } catch {}
   token = cfg.token = cfg.token || crypto.randomBytes(8).toString('hex');
   save();
@@ -31,7 +33,8 @@ function serve(req, res) {
   if (url.searchParams.get('t') !== token) { res.writeHead(403); return res.end('Leia o QR code novamente.'); }
   if (req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return res.end(fs.readFileSync(path.join(__dirname, 'phone.html')));
+    const page = fs.readFileSync(path.join(__dirname, 'phone.html'), 'utf8');
+    return res.end(page.replace('__T__', JSON.stringify(T[cfg.lang].phone)));
   }
   let body = '';
   req.on('data', d => { body += d; if (body.length > 1e5) req.destroy(); });
@@ -45,7 +48,7 @@ function serve(req, res) {
 }
 
 function apply() {
-  const ratio = SHAPES[cfg.shape][1];
+  const ratio = SHAPES[cfg.shape];
   const w = Math.round(ratio >= 1 ? cfg.size : cfg.size * ratio);
   const h = Math.round(ratio >= 1 ? cfg.size / ratio : cfg.size);
   const b = bubble.getBounds();
@@ -56,50 +59,59 @@ function apply() {
 const set = patch => { Object.assign(cfg, patch); apply(); };
 const resize = f => set({ size: Math.round(Math.min(1600, Math.max(120, cfg.size * f))) });
 
-async function showSetup() {
-  if (setup) return setup.show();
-  const ips = Object.entries(os.networkInterfaces()).flatMap(([name, list]) =>
-    list.filter(i => i.family === 'IPv4' && !i.internal).map(i => ({ name, ip: i.address })));
+async function sendState() {
+  if (!setup) return;
   const nets = [];
-  for (const { name, ip } of ips) {
-    const url = `https://${ip}:${PORT}/?t=${token}`;
-    nets.push({ name: name.replace(/[<>&"]/g, ''), url, qr: await QR.toDataURL(url, { width: 440, margin: 2 }) });
-  }
-  const html = `<meta charset="utf-8"><title>Bolha</title><style>
-  body{margin:0;font:15px/1.5 system-ui;background:#0f2233;color:#eef6f5;display:flex;gap:28px;padding:28px}
-  h1{margin:0 0 12px;font-size:34px}ol{padding-left:20px}li{margin-bottom:10px}
-  img{width:230px;height:230px;border-radius:24px;display:block}
-  button{font:13px system-ui;margin:10px 6px 0 0;padding:7px 12px;border-radius:20px;border:1px solid #5ee0c1;background:none;color:inherit;cursor:pointer}
-  button.on{background:#5ee0c1;color:#0f2233}small{display:block;margin-top:8px;width:230px;word-break:break-all;opacity:.7}</style>
-  <div><img id="qr" alt="QR code"><div id="tabs"></div><small id="url"></small></div>
-  <div><h1>Bolha</h1><ol><li>Ponha o telemóvel e o PC na mesma rede Wi-Fi, ou use cabo com ancoragem USB.</li>
-  <li>Leia o QR code com a câmara do telemóvel.</li><li>No aviso de segurança, toque em Avançadas e depois em Continuar.</li>
-  <li>Toque em Ligar câmara.</li></ol></div>
-  <script>const nets=${JSON.stringify(nets)};
-  function pick(i){qr.src=nets[i].qr;url.textContent=nets[i].url;[...tabs.children].forEach((b,j)=>b.className=i===j?'on':'')}
-  nets.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n.name;b.onclick=()=>pick(i);tabs.append(b)});
-  if(nets.length)pick(0);else url.textContent='Sem rede. Ligue o Wi-Fi ou a ancoragem USB e reabra a Bolha.';</script>`;
-  setup = new BrowserWindow({ width: 660, height: 420, useContentSize: true, autoHideMenuBar: true });
-  setup.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+  for (const [name, list] of Object.entries(os.networkInterfaces()))
+    for (const i of list.filter(i => i.family === 'IPv4' && !i.internal)) {
+      const url = `https://${i.address}:${PORT}/?t=${token}`;
+      nets.push({ name, url, qr: await QR.toDataURL(url, { width: 440, margin: 2 }) });
+    }
+  setup?.webContents.send('state', { nets, lang: cfg.lang, version: app.getVersion() });
+  setup?.webContents.setZoomFactor(cfg.uizoom);
+}
+function showSetup() {
+  if (setup) return setup.show();
+  setup = new BrowserWindow({ width: 720, height: 540, useContentSize: true, autoHideMenuBar: true, icon: ICON,
+    webPreferences: { nodeIntegration: true, contextIsolation: false } });
+  setup.loadFile('app.html');
   setup.on('closed', () => setup = null);
 }
 
+const newer = (a, b) => a.localeCompare(b, undefined, { numeric: true }) > 0;
+async function checkUpdate(manual) {
+  const t = T[cfg.lang].upd;
+  try {
+    const res = await fetch('https://api.github.com/repos/heliocarlitos/Bolha/releases/latest', { headers: { 'User-Agent': 'Bolha' }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok && res.status !== 404) throw new Error(res.status);
+    const latest = res.ok ? (await res.json()).tag_name.replace(/^v/, '') : '';
+    if (latest && newer(latest, app.getVersion())) {
+      const { response } = await dialog.showMessageBox({ title: t.title, message: `${t.novo} ${latest}`, buttons: [t.get, t.later], cancelId: 1 });
+      if (response === 0) shell.openExternal(REPO + '/releases/latest');
+    } else if (manual) dialog.showMessageBox({ title: t.title, message: t.ok });
+  } catch { if (manual) dialog.showMessageBox({ title: t.title, message: t.fail }); }
+}
+
+const zoom = d => set({ zoom: d ? Math.min(3, Math.max(1, cfg.zoom + d)) : 1 });
 function menu() {
+  const t = T[cfg.lang].menu;
   Menu.buildFromTemplate([
-    { label: 'Formato', submenu: Object.entries(SHAPES).map(([k, [label]]) => ({ label, type: 'radio', checked: cfg.shape === k, click: () => set({ shape: k }) })) },
-    { label: 'Tamanho', submenu: [['Pequena', 200], ['Média', 320], ['Grande', 500], ['Muito grande', 800]].map(([label, size]) => ({ label, click: () => set({ size }) })) },
-    { label: 'Borda', submenu: [['Sem borda', ''], ['Branca', '#ffffff'], ['Preta', '#000000'], ['Azul', '#2f80ed'], ['Amarela', '#ffc400']].map(([label, border]) => ({ label, click: () => set({ border }) })) },
-    { label: 'Espelhar imagem', type: 'checkbox', checked: cfg.mirror, click: () => set({ mirror: !cfg.mirror }) },
-    { label: 'Mostrar QR code', click: showSetup },
+    { label: t.shape, submenu: Object.keys(SHAPES).map((k, i) => ({ label: T[cfg.lang].shapes[i], type: 'radio', checked: cfg.shape === k, click: () => set({ shape: k }) })) },
+    { label: t.size, submenu: [200, 320, 500, 800].map((size, i) => ({ label: t.sizes[i], click: () => set({ size }) })) },
+    { label: t.border, submenu: ['', '#ffffff', '#000000', '#2f80ed', '#ffc400'].map((border, i) => ({ label: t.borders[i], click: () => set({ border }) })) },
+    { label: t.mirror, type: 'checkbox', checked: cfg.mirror, click: () => set({ mirror: !cfg.mirror }) },
+    { label: t.zoomIn, click: () => zoom(0.2) }, { label: t.zoomOut, click: () => zoom(-0.2) }, { label: t.zoom0, click: () => zoom(0) },
     { type: 'separator' },
-    { label: 'Sair', click: () => app.quit() }
+    { label: t.open, click: showSetup },
+    { label: t.update, click: () => checkUpdate(true) },
+    { label: t.quit, click: () => app.quit() }
   ]).popup({ window: bubble });
 }
 
 app.whenReady().then(() => {
   load();
   bubble = new BrowserWindow({ width: 320, height: 320, frame: false, transparent: true, resizable: false, hasShadow: false,
-    alwaysOnTop: true, maximizable: false, fullscreenable: false,
+    alwaysOnTop: true, icon: ICON, maximizable: false, fullscreenable: false,
     webPreferences: { nodeIntegration: true, contextIsolation: false, backgroundThrottling: false } });
   bubble.setAlwaysOnTop(true, 'screen-saver');
   bubble.loadFile('bubble.html');
@@ -107,7 +119,7 @@ app.whenReady().then(() => {
     apply();
     https.createServer(certificate(), serve)
       .on('error', e => { dialog.showErrorBox('Erro no servidor', e.message); app.quit(); })
-      .listen(PORT, '0.0.0.0', showSetup);
+      .listen(PORT, '0.0.0.0', () => { showSetup(); checkUpdate(false); });
   });
   bubble.on('closed', () => app.quit());
 
@@ -115,7 +127,12 @@ app.whenReady().then(() => {
   ipcMain.on('connected', () => setup?.close());
   ipcMain.on('menu', menu);
   ipcMain.on('resize', (_, f) => resize(f));
-  ipcMain.on('zoom', (_, d) => set({ zoom: Math.min(3, Math.max(1, cfg.zoom + d)) }));
+  ipcMain.on('zoom', (_, d) => zoom(d));
+  ipcMain.on('ready', sendState);
+  ipcMain.on('lang', (_, lang) => { set({ lang }); sendState(); });
+  ipcMain.on('uizoom', (_, d) => { set({ uizoom: d ? Math.min(2, Math.max(0.7, cfg.uizoom + d)) : 1 }); setup?.webContents.setZoomFactor(cfg.uizoom); });
+  ipcMain.on('update', () => checkUpdate(true));
+  ipcMain.on('project', () => shell.openExternal(REPO));
   ipcMain.on('next', () => { const k = Object.keys(SHAPES); set({ shape: k[(k.indexOf(cfg.shape) + 1) % k.length] }); });
   ipcMain.on('drag', (_, on) => {
     clearInterval(drag);

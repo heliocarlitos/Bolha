@@ -2,6 +2,8 @@
 
 <div align="center">
 
+<img src="icon.png" alt="Ícone da Bolha" width="120">
+
 # Bolha
 
 **A câmara do telemóvel numa bolha flutuante no ecrã do PC, para gravações de ecrã**
@@ -51,6 +53,10 @@ Quem grava o ecrã para aulas, tutoriais ou apresentações precisa muitas vezes
 - :white_check_mark: Tamanho ajustável, aproximação, espelho e cor da borda
 - :white_check_mark: Pede a maior resolução ao telemóvel, normalmente até 4K
 - :white_check_mark: Não capta áudio
+- :white_check_mark: Português e inglês
+- :white_check_mark: Aviso de nova versão ao abrir
+- :white_check_mark: Zoom na bolha, na janela e na câmara (se o telemóvel permitir)
+- :white_check_mark: Páginas de ajuda, definições, sobre, termos, privacidade e licença
 - :white_check_mark: Câmara frontal ou traseira
 - :white_check_mark: Lembra o formato, o tamanho, a borda, o espelho e a aproximação
 
@@ -93,15 +99,12 @@ Os navegadores só libertam a câmara em páginas **HTTPS**. Por isso o PC cria 
 
 ### Passos
 
-1. Abra o separador [Actions](https://github.com/heliocarlitos/Bolha/actions). É preciso ter sessão iniciada no GitHub.
-2. Clique na execução mais recente com visto verde.
-3. Em **Artifacts**, descarregue **Bolha**.
-4. Extraia o zip e abra `Bolha.exe`.
+1. Abra [Releases](https://github.com/heliocarlitos/Bolha/releases/latest).
+2. Descarregue `Bolha.exe`.
+3. Feche qualquer versão antiga da Bolha.
+4. Abra o novo ficheiro.
 5. Se surgir o aviso do Windows, clique em **Mais informações → Executar mesmo assim**.
 6. Permita o acesso na firewall.
-
-> [!NOTE]
-> Os artefactos do GitHub expiram (por omissão, ao fim de 90 dias). Se já não existir, abra **Actions → Gerar exe → Run workflow**.
 
 ## Utilização
 
@@ -161,7 +164,7 @@ Define o nome, as dependências, o comando `start` e a forma de gerar o `.exe` p
 ```json
 {
   "name": "bolha",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -180,18 +183,121 @@ Define o nome, as dependências, o comando `start` e a forma de gerar o `.exe` p
     "productName": "Bolha",
     "files": [
       "main.js",
+      "app.html",
       "bubble.html",
       "phone.html",
+      "textos.js",
+      "icon.png",
+      "LICENSE",
       "package.json"
     ],
     "win": {
-      "target": "portable"
+      "target": "portable",
+      "icon": "icon.png"
     },
     "portable": {
       "artifactName": "Bolha.exe"
     }
-  }
+  },
+  "author": "Hélio Carlitos António",
+  "license": "MIT"
 }
+```
+
+</details>
+
+### Passo 3.1: textos e janela da aplicação
+
+`textos.js` tem os textos em PT e EN; `app.html` é a janela com as páginas. Guarde também o `icon.png` e o `LICENSE` na pasta.
+
+<details>
+<summary>Ver o código de <code>textos.js</code></summary>
+
+```js
+// Todos os textos da aplicação, em português e inglês
+const pt = {
+  menu: { shape: 'Formato', size: 'Tamanho', sizes: ['Pequena', 'Média', 'Grande', 'Muito grande'], border: 'Borda', borders: ['Sem borda', 'Branca', 'Preta', 'Azul', 'Amarela'],
+    mirror: 'Espelhar imagem', zoomIn: 'Aproximar', zoomOut: 'Afastar', zoom0: 'Zoom normal', open: 'Abrir a Bolha', update: 'Procurar actualizações', quit: 'Sair' },
+  shapes: ['Círculo', 'Retângulo arredondado', 'Quadrado', 'Retângulo 16:9', 'Vertical 9:16', 'Hexágono'],
+  upd: { title: 'Actualização', novo: 'Há uma nova versão da Bolha:', get: 'Descarregar', later: 'Mais tarde', ok: 'Já tem a versão mais recente.', fail: 'Não foi possível verificar. Confirme a Internet.' },
+  bubble: { wait: 'À espera do telemóvel…', lost: 'Sem ligação. Verifique o telemóvel.' },
+  phone: { start: 'Ligar câmara', flip: 'Trocar câmara', tap: 'Toque em “Ligar câmara”.', opening: 'A abrir a câmara…', linking: 'A ligar ao PC…', on: 'Ligado', keep: 'Deixe esta página aberta.', state: 'Ligação', error: 'Erro', refused: 'o PC recusou. Leia o QR code novamente' },
+  tabs: ['Ligar', 'Como usar', 'Definições', 'Sobre', 'Termos', 'Privacidade', 'Licença'],
+  ui: { lang: 'Idioma', zoom: 'Zoom desta janela', project: 'Ver o projecto no GitHub', version: 'Versão', nonet: 'Sem rede. Ligue o Wi-Fi ou a ancoragem USB e reabra esta janela.' },
+  pages: [
+    ['Ponha o telemóvel e o PC na mesma rede Wi-Fi, ou use cabo com ancoragem USB.', 'Leia o QR code com a câmara do telemóvel.', 'No aviso de segurança, toque em Avançadas e depois em Continuar.', 'Toque em Ligar câmara.'],
+    ['Arraste a bolha para a mover.', 'Roda do rato: tamanho. Ctrl + roda: zoom da câmara.', 'Duplo clique: mudar o formato.', 'Botão direito: opções. Ctrl + Alt + H: esconder ou mostrar.', 'Na gravação, escolha o ecrã inteiro.'],
+    [], ['A Bolha mostra a câmara do telemóvel numa bolha flutuante no PC, para gravações de ecrã, sem instalar aplicações no telemóvel e sem captar áudio.', 'Autor: Hélio Carlitos António.'],
+    ['A Bolha é gratuita e distribuída sob a licença MIT, “tal como está”, sem garantias.', 'Use-a apenas para filmar com o consentimento das pessoas que aparecem.', 'É responsável pelo que grava e partilha.'],
+    ['O vídeo vai directamente do telemóvel para o PC pela rede local. A Bolha não o grava nem o envia ao autor.', 'Não há contas, publicidade nem estatísticas de uso.', 'As preferências, a chave e o certificado ficam apenas no seu PC.', 'Ao abrir, a Bolha consulta o GitHub para procurar actualizações; o GitHub recebe o seu endereço IP.']
+  ]
+};
+const en = {
+  menu: { shape: 'Shape', size: 'Size', sizes: ['Small', 'Medium', 'Large', 'Extra large'], border: 'Border', borders: ['No border', 'White', 'Black', 'Blue', 'Yellow'],
+    mirror: 'Mirror image', zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoom0: 'Reset zoom', open: 'Open Bolha', update: 'Check for updates', quit: 'Quit' },
+  shapes: ['Circle', 'Rounded rectangle', 'Square', '16:9 rectangle', 'Vertical 9:16', 'Hexagon'],
+  upd: { title: 'Update', novo: 'A new version of Bolha is available:', get: 'Download', later: 'Later', ok: 'You have the latest version.', fail: 'Could not check. Check your Internet connection.' },
+  bubble: { wait: 'Waiting for the phone…', lost: 'No connection. Check your phone.' },
+  phone: { start: 'Start camera', flip: 'Switch camera', tap: 'Tap “Start camera”.', opening: 'Opening camera…', linking: 'Connecting to PC…', on: 'Connected', keep: 'Keep this page open.', state: 'Connection', error: 'Error', refused: 'the PC refused. Scan the QR code again' },
+  tabs: ['Connect', 'How to use', 'Settings', 'About', 'Terms', 'Privacy', 'License'],
+  ui: { lang: 'Language', zoom: 'Zoom of this window', project: 'View the project on GitHub', version: 'Version', nonet: 'No network. Turn on Wi-Fi or USB tethering and reopen this window.' },
+  pages: [
+    ['Put the phone and PC on the same Wi-Fi network, or use a cable with USB tethering.', 'Scan the QR code with your phone camera.', 'On the security warning, tap Advanced, then Proceed.', 'Tap Start camera.'],
+    ['Drag the bubble to move it.', 'Mouse wheel: size. Ctrl + wheel: camera zoom.', 'Double click: change shape.', 'Right click: options. Ctrl + Alt + H: hide or show.', 'When recording, capture the whole screen.'],
+    [], ['Bolha shows your phone camera in a floating bubble on the PC, for screen recordings, with no phone app and no audio.', 'Author: Hélio Carlitos António.'],
+    ['Bolha is free and distributed under the MIT license, “as is”, without warranty.', 'Only film people who have consented.', 'You are responsible for what you record and share.'],
+    ['Video goes directly from the phone to the PC over the local network. Bolha does not record it or send it to the author.', 'There are no accounts, ads or usage analytics.', 'Preferences, key and certificate stay on your PC.', 'On startup Bolha asks GitHub for updates; GitHub receives your IP address.']
+  ]
+};
+module.exports = { pt, en };
+```
+
+</details>
+
+<details>
+<summary>Ver o código de <code>app.html</code></summary>
+
+```html
+<!doctype html>
+<meta charset="utf-8"><title>Bolha</title>
+<style>
+  body{margin:0;font:15px/1.5 system-ui;background:#0f2233;color:#eef6f5}
+  nav{display:flex;flex-wrap:wrap;gap:6px;padding:14px 18px;border-bottom:1px solid #5ee0c144}
+  button{font:14px system-ui;padding:7px 13px;border-radius:20px;border:1px solid #5ee0c1;background:none;color:inherit;cursor:pointer}
+  button.on{background:#5ee0c1;color:#0f2233}
+  main{padding:18px 26px}li,p{margin:0 0 10px}pre{white-space:pre-wrap;font-size:12px}
+  .qr{float:left;margin:0 24px 12px 0;width:230px;word-break:break-all;font-size:12px}.qr img{width:230px;border-radius:20px;display:block;margin-bottom:8px}
+  .logo{width:80px}
+</style>
+<nav></nav><main></main>
+<script>
+const { ipcRenderer: ipc } = require('electron'), fs = require('fs'), path = require('path'), T = require('./textos');
+let s, tab = 0, net = 0;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const btn = (text, onclick, on) => el('button', { textContent: text, onclick, className: on ? 'on' : '' });
+function draw() {
+  const t = T[s.lang], main = document.querySelector('main');
+  document.querySelector('nav').replaceChildren(...t.tabs.map((n, i) => btn(n, () => { tab = i; draw(); }, i === tab)));
+  const list = (t.pages[tab] || []).map(x => el(tab < 2 ? 'li' : 'p', { textContent: x }));
+  const body = tab < 2 ? [el('ol', {}, ...list)] : list;
+  if (tab === 0) {
+    const n = s.nets[net];
+    body.unshift(el('div', { className: 'qr' }, ...(n ? [el('img', { src: n.qr, alt: 'QR code' }), n.url, el('br'), ...s.nets.map((x, i) => btn(x.name, () => { net = i; draw(); }, i === net))] : [t.ui.nonet])));
+  }
+  if (tab === 2) body.push(
+    el('p', {}, t.ui.lang + ': ', ...['pt', 'en'].map(l => btn(l.toUpperCase(), () => ipc.send('lang', l), l === s.lang))),
+    el('p', {}, t.ui.zoom + ': ', btn('−', () => ipc.send('uizoom', -0.1)), btn('100%', () => ipc.send('uizoom', 0)), btn('+', () => ipc.send('uizoom', 0.1))),
+    el('p', {}, btn(t.menu.update, () => ipc.send('update'))));
+  if (tab === 3) {
+    body.unshift(el('img', { src: 'icon.png', className: 'logo', alt: 'Bolha' }), el('h2', { textContent: `Bolha · ${t.ui.version} ${s.version}` }));
+    body.push(btn(t.ui.project, () => ipc.send('project')));
+  }
+  if (tab === 6) body.push(el('pre', { textContent: fs.readFileSync(path.join(__dirname, 'LICENSE'), 'utf8') }));
+  main.replaceChildren(...body);
+}
+ipc.on('state', (_, state) => { s = state; draw(); });
+ipc.send('ready');
+</script>
 ```
 
 </details>
@@ -211,22 +317,24 @@ Define o nome, as dependências, o comando `start` e a forma de gerar o `.exe` p
 <summary>Ver o código de <code>main.js</code></summary>
 
 ```js
-const { app, BrowserWindow, ipcMain, Menu, screen, globalShortcut, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, screen, globalShortcut, dialog, shell } = require('electron');
 const https = require('https'), fs = require('fs'), os = require('os'), path = require('path');
 const crypto = require('crypto'), selfsigned = require('selfsigned'), QR = require('qrcode');
+const T = require('./textos');
+const REPO = 'https://github.com/heliocarlitos/Bolha';
+const ICON = path.join(__dirname, 'icon.png');
 app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns');
 
 const PORT = 8443;
 // proporção = largura / altura
-const SHAPES = { circulo: ['Círculo', 1], arredondado: ['Retângulo arredondado', 16 / 9], quadrado: ['Quadrado', 1],
-  horizontal: ['Retângulo 16:9', 16 / 9], vertical: ['Vertical 9:16', 9 / 16], hexagono: ['Hexágono', 1.1547] };
+const SHAPES = { circulo: 1, arredondado: 16 / 9, quadrado: 1, horizontal: 16 / 9, vertical: 9 / 16, hexagono: 1.1547 };
 let bubble, setup, cfg, token, drag, seq = 0;
 const waiting = new Map();
 const file = n => path.join(app.getPath('userData'), n);
 const save = () => fs.writeFileSync(file('config.json'), JSON.stringify(cfg));
 
 function load() {
-  cfg = { shape: 'circulo', size: 320, mirror: true, border: '#ffffff', zoom: 1 };
+  cfg = { shape: 'circulo', size: 320, mirror: true, border: '#ffffff', zoom: 1, lang: 'pt', uizoom: 1 };
   try { Object.assign(cfg, JSON.parse(fs.readFileSync(file('config.json')))); } catch {}
   token = cfg.token = cfg.token || crypto.randomBytes(8).toString('hex');
   save();
@@ -244,7 +352,8 @@ function serve(req, res) {
   if (url.searchParams.get('t') !== token) { res.writeHead(403); return res.end('Leia o QR code novamente.'); }
   if (req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return res.end(fs.readFileSync(path.join(__dirname, 'phone.html')));
+    const page = fs.readFileSync(path.join(__dirname, 'phone.html'), 'utf8');
+    return res.end(page.replace('__T__', JSON.stringify(T[cfg.lang].phone)));
   }
   let body = '';
   req.on('data', d => { body += d; if (body.length > 1e5) req.destroy(); });
@@ -258,7 +367,7 @@ function serve(req, res) {
 }
 
 function apply() {
-  const ratio = SHAPES[cfg.shape][1];
+  const ratio = SHAPES[cfg.shape];
   const w = Math.round(ratio >= 1 ? cfg.size : cfg.size * ratio);
   const h = Math.round(ratio >= 1 ? cfg.size / ratio : cfg.size);
   const b = bubble.getBounds();
@@ -269,50 +378,59 @@ function apply() {
 const set = patch => { Object.assign(cfg, patch); apply(); };
 const resize = f => set({ size: Math.round(Math.min(1600, Math.max(120, cfg.size * f))) });
 
-async function showSetup() {
-  if (setup) return setup.show();
-  const ips = Object.entries(os.networkInterfaces()).flatMap(([name, list]) =>
-    list.filter(i => i.family === 'IPv4' && !i.internal).map(i => ({ name, ip: i.address })));
+async function sendState() {
+  if (!setup) return;
   const nets = [];
-  for (const { name, ip } of ips) {
-    const url = `https://${ip}:${PORT}/?t=${token}`;
-    nets.push({ name: name.replace(/[<>&"]/g, ''), url, qr: await QR.toDataURL(url, { width: 440, margin: 2 }) });
-  }
-  const html = `<meta charset="utf-8"><title>Bolha</title><style>
-  body{margin:0;font:15px/1.5 system-ui;background:#0f2233;color:#eef6f5;display:flex;gap:28px;padding:28px}
-  h1{margin:0 0 12px;font-size:34px}ol{padding-left:20px}li{margin-bottom:10px}
-  img{width:230px;height:230px;border-radius:24px;display:block}
-  button{font:13px system-ui;margin:10px 6px 0 0;padding:7px 12px;border-radius:20px;border:1px solid #5ee0c1;background:none;color:inherit;cursor:pointer}
-  button.on{background:#5ee0c1;color:#0f2233}small{display:block;margin-top:8px;width:230px;word-break:break-all;opacity:.7}</style>
-  <div><img id="qr" alt="QR code"><div id="tabs"></div><small id="url"></small></div>
-  <div><h1>Bolha</h1><ol><li>Ponha o telemóvel e o PC na mesma rede Wi-Fi, ou use cabo com ancoragem USB.</li>
-  <li>Leia o QR code com a câmara do telemóvel.</li><li>No aviso de segurança, toque em Avançadas e depois em Continuar.</li>
-  <li>Toque em Ligar câmara.</li></ol></div>
-  <script>const nets=${JSON.stringify(nets)};
-  function pick(i){qr.src=nets[i].qr;url.textContent=nets[i].url;[...tabs.children].forEach((b,j)=>b.className=i===j?'on':'')}
-  nets.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n.name;b.onclick=()=>pick(i);tabs.append(b)});
-  if(nets.length)pick(0);else url.textContent='Sem rede. Ligue o Wi-Fi ou a ancoragem USB e reabra a Bolha.';</script>`;
-  setup = new BrowserWindow({ width: 660, height: 420, useContentSize: true, autoHideMenuBar: true });
-  setup.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+  for (const [name, list] of Object.entries(os.networkInterfaces()))
+    for (const i of list.filter(i => i.family === 'IPv4' && !i.internal)) {
+      const url = `https://${i.address}:${PORT}/?t=${token}`;
+      nets.push({ name, url, qr: await QR.toDataURL(url, { width: 440, margin: 2 }) });
+    }
+  setup?.webContents.send('state', { nets, lang: cfg.lang, version: app.getVersion() });
+  setup?.webContents.setZoomFactor(cfg.uizoom);
+}
+function showSetup() {
+  if (setup) return setup.show();
+  setup = new BrowserWindow({ width: 720, height: 540, useContentSize: true, autoHideMenuBar: true, icon: ICON,
+    webPreferences: { nodeIntegration: true, contextIsolation: false } });
+  setup.loadFile('app.html');
   setup.on('closed', () => setup = null);
 }
 
+const newer = (a, b) => a.localeCompare(b, undefined, { numeric: true }) > 0;
+async function checkUpdate(manual) {
+  const t = T[cfg.lang].upd;
+  try {
+    const res = await fetch('https://api.github.com/repos/heliocarlitos/Bolha/releases/latest', { headers: { 'User-Agent': 'Bolha' }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok && res.status !== 404) throw new Error(res.status);
+    const latest = res.ok ? (await res.json()).tag_name.replace(/^v/, '') : '';
+    if (latest && newer(latest, app.getVersion())) {
+      const { response } = await dialog.showMessageBox({ title: t.title, message: `${t.novo} ${latest}`, buttons: [t.get, t.later], cancelId: 1 });
+      if (response === 0) shell.openExternal(REPO + '/releases/latest');
+    } else if (manual) dialog.showMessageBox({ title: t.title, message: t.ok });
+  } catch { if (manual) dialog.showMessageBox({ title: t.title, message: t.fail }); }
+}
+
+const zoom = d => set({ zoom: d ? Math.min(3, Math.max(1, cfg.zoom + d)) : 1 });
 function menu() {
+  const t = T[cfg.lang].menu;
   Menu.buildFromTemplate([
-    { label: 'Formato', submenu: Object.entries(SHAPES).map(([k, [label]]) => ({ label, type: 'radio', checked: cfg.shape === k, click: () => set({ shape: k }) })) },
-    { label: 'Tamanho', submenu: [['Pequena', 200], ['Média', 320], ['Grande', 500], ['Muito grande', 800]].map(([label, size]) => ({ label, click: () => set({ size }) })) },
-    { label: 'Borda', submenu: [['Sem borda', ''], ['Branca', '#ffffff'], ['Preta', '#000000'], ['Azul', '#2f80ed'], ['Amarela', '#ffc400']].map(([label, border]) => ({ label, click: () => set({ border }) })) },
-    { label: 'Espelhar imagem', type: 'checkbox', checked: cfg.mirror, click: () => set({ mirror: !cfg.mirror }) },
-    { label: 'Mostrar QR code', click: showSetup },
+    { label: t.shape, submenu: Object.keys(SHAPES).map((k, i) => ({ label: T[cfg.lang].shapes[i], type: 'radio', checked: cfg.shape === k, click: () => set({ shape: k }) })) },
+    { label: t.size, submenu: [200, 320, 500, 800].map((size, i) => ({ label: t.sizes[i], click: () => set({ size }) })) },
+    { label: t.border, submenu: ['', '#ffffff', '#000000', '#2f80ed', '#ffc400'].map((border, i) => ({ label: t.borders[i], click: () => set({ border }) })) },
+    { label: t.mirror, type: 'checkbox', checked: cfg.mirror, click: () => set({ mirror: !cfg.mirror }) },
+    { label: t.zoomIn, click: () => zoom(0.2) }, { label: t.zoomOut, click: () => zoom(-0.2) }, { label: t.zoom0, click: () => zoom(0) },
     { type: 'separator' },
-    { label: 'Sair', click: () => app.quit() }
+    { label: t.open, click: showSetup },
+    { label: t.update, click: () => checkUpdate(true) },
+    { label: t.quit, click: () => app.quit() }
   ]).popup({ window: bubble });
 }
 
 app.whenReady().then(() => {
   load();
   bubble = new BrowserWindow({ width: 320, height: 320, frame: false, transparent: true, resizable: false, hasShadow: false,
-    alwaysOnTop: true, maximizable: false, fullscreenable: false,
+    alwaysOnTop: true, icon: ICON, maximizable: false, fullscreenable: false,
     webPreferences: { nodeIntegration: true, contextIsolation: false, backgroundThrottling: false } });
   bubble.setAlwaysOnTop(true, 'screen-saver');
   bubble.loadFile('bubble.html');
@@ -320,7 +438,7 @@ app.whenReady().then(() => {
     apply();
     https.createServer(certificate(), serve)
       .on('error', e => { dialog.showErrorBox('Erro no servidor', e.message); app.quit(); })
-      .listen(PORT, '0.0.0.0', showSetup);
+      .listen(PORT, '0.0.0.0', () => { showSetup(); checkUpdate(false); });
   });
   bubble.on('closed', () => app.quit());
 
@@ -328,7 +446,12 @@ app.whenReady().then(() => {
   ipcMain.on('connected', () => setup?.close());
   ipcMain.on('menu', menu);
   ipcMain.on('resize', (_, f) => resize(f));
-  ipcMain.on('zoom', (_, d) => set({ zoom: Math.min(3, Math.max(1, cfg.zoom + d)) }));
+  ipcMain.on('zoom', (_, d) => zoom(d));
+  ipcMain.on('ready', sendState);
+  ipcMain.on('lang', (_, lang) => { set({ lang }); sendState(); });
+  ipcMain.on('uizoom', (_, d) => { set({ uizoom: d ? Math.min(2, Math.max(0.7, cfg.uizoom + d)) : 1 }); setup?.webContents.setZoomFactor(cfg.uizoom); });
+  ipcMain.on('update', () => checkUpdate(true));
+  ipcMain.on('project', () => shell.openExternal(REPO));
   ipcMain.on('next', () => { const k = Object.keys(SHAPES); set({ shape: k[(k.indexOf(cfg.shape) + 1) % k.length] }); });
   ipcMain.on('drag', (_, on) => {
     clearInterval(drag);
@@ -373,12 +496,14 @@ Mostra o vídeo, recorta o formato com CSS (`border-radius` e `clip-path`), dese
   .arredondado{border-radius:28px}.arredondado #inner{border-radius:23px}
   .hexagono,.hexagono #inner{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
 </style>
-<div id="frame"><div id="inner"><video autoplay muted playsinline></video><div id="msg">À espera do telemóvel…<br>(passe o rato para ver os botões)</div><div id="bar"><button data-a="small" title="Diminuir">−</button><button data-a="big" title="Aumentar">+</button><button data-a="next" title="Mudar formato">◇</button><button data-a="menu" title="Opções">⋯</button></div></div></div>
+<div id="frame"><div id="inner"><video autoplay muted playsinline></video><div id="msg"></div><div id="bar"><button data-a="small">−</button><button data-a="big">+</button><button data-a="next">◇</button><button data-a="menu">⋯</button></div></div></div>
 <script>
 const { ipcRenderer: ipc } = require('electron');
 const frame = document.getElementById('frame'), video = document.querySelector('video'), msg = document.getElementById('msg');
-let pc;
+let pc, t = require('./textos').pt.bubble, state = 'wait';
 ipc.on('cfg', (_, c) => {
+  t = require('./textos')[c.lang || 'pt'].bubble;
+  msg.textContent = t[state];
   frame.className = c.shape;
   frame.style.background = c.border || 'transparent';
   frame.style.padding = c.border ? '5px' : '0';
@@ -392,13 +517,14 @@ ipc.on('offer', async (_, id, offer) => {
     const ok = conn.connectionState === 'connected';
     msg.hidden = ok;
     if (ok) ipc.send('connected');
-    else msg.textContent = 'Sem ligação. Verifique o telemóvel.';
+    else msg.textContent = t[state = 'lost'];
   };
   await conn.setRemoteDescription(offer);
   await conn.setLocalDescription(await conn.createAnswer());
   if (conn.iceGatheringState !== 'complete')
     await new Promise(r => { conn.onicegatheringstatechange = () => conn.iceGatheringState === 'complete' && r(); setTimeout(r, 2000); });
-  ipc.send('answer', id, conn.localDescription);
+  const { type, sdp } = conn.localDescription;
+  ipc.send('answer', id, { type, sdp }); // o IPC não copia o objecto original
 });
 frame.onpointerdown = e => { if (e.button === 0) { frame.setPointerCapture(e.pointerId); ipc.send('drag', true); } };
 frame.onpointerup = frame.onlostpointercapture = () => ipc.send('drag', false);
@@ -442,9 +568,12 @@ Pede a câmara com `audio: false` e resolução ideal alta, dá preferência ao 
 <h1>Bolha</h1>
 <video autoplay muted playsinline></video>
 <p id="status" role="status">Toque em “Ligar câmara”.</p>
+<label id="zoombox" hidden>Zoom <input id="zoom" type="range" style="width:75%"></label>
 <nav><button id="start">Ligar câmara</button><button id="flip">Trocar câmara</button></nav>
 <script>
 const $ = s => document.querySelector(s), say = t => $('#status').textContent = t;
+const T = __T__;
+$('#start').textContent = T.start; $('#flip').textContent = T.flip; $('#status').textContent = T.tap;
 let facing = 'user', stream, pc, lock, busy, running;
 async function connect() {
   if (busy) return;
@@ -452,11 +581,16 @@ async function connect() {
   try {
     pc?.close();
     stream?.getTracks().forEach(t => t.stop());
-    say('A abrir a câmara…');
+    say(T.opening);
     stream = await navigator.mediaDevices.getUserMedia({ audio: false,
       video: { facingMode: facing, width: { ideal: 4096 }, height: { ideal: 2160 }, frameRate: { ideal: 30 } } });
     const track = stream.getVideoTracks()[0];
     $('video').srcObject = stream;
+    // zoom da própria câmara, quando o telemóvel o permite
+    const z = track.getCapabilities?.().zoom;
+    $('#zoombox').hidden = !z;
+    if (z) Object.assign($('#zoom'), { min: z.min, max: z.max, step: z.step || 0.1, value: track.getSettings().zoom || z.min,
+      oninput: e => track.applyConstraints({ advanced: [{ zoom: +e.target.value }] }).catch(() => {}) });
     const conn = pc = new RTCPeerConnection();
     const sender = conn.addTransceiver(track, { direction: 'sendonly', streams: [stream] });
     // H.264 usa o chip de vídeo do telemóvel: aguenta melhor alta resolução
@@ -465,22 +599,22 @@ async function connect() {
       sender.setCodecPreferences([...codecs].sort((a, b) => /h264/i.test(b.mimeType) - /h264/i.test(a.mimeType)));
     conn.onconnectionstatechange = () => {
       const s = track.getSettings();
-      say(conn.connectionState === 'connected' ? `Ligado: ${s.width}×${s.height}. Deixe esta página aberta.` : 'Ligação: ' + conn.connectionState);
+      say(conn.connectionState === 'connected' ? `${T.on}: ${s.width}×${s.height}. ${T.keep}` : `${T.state}: ${conn.connectionState}`);
       if (conn.connectionState === 'failed') setTimeout(connect, 2000);
     };
     await conn.setLocalDescription(await conn.createOffer());
     if (conn.iceGatheringState !== 'complete')
       await new Promise(r => { conn.onicegatheringstatechange = () => conn.iceGatheringState === 'complete' && r(); setTimeout(r, 2000); });
-    say('A ligar ao PC…');
+    say(T.linking);
     const res = await fetch('/offer' + location.search, { method: 'POST', body: JSON.stringify(conn.localDescription) });
-    if (!res.ok) throw new Error('o PC recusou. Leia o QR code novamente');
+    if (!res.ok) throw new Error(T.refused);
     await conn.setRemoteDescription(await res.json());
     const p = sender.sender.getParameters();
     p.degradationPreference = 'maintain-resolution';
     if (p.encodings?.length) p.encodings[0].maxBitrate = 25e6;
     await sender.sender.setParameters(p).catch(() => {});
     lock = await navigator.wakeLock?.request('screen').catch(() => null);
-  } catch (e) { say('Erro: ' + e.message); }
+  } catch (e) { say(`${T.error}: ${e.message}`); }
   finally { busy = false; }
 }
 $('#start').onclick = connect;
@@ -528,6 +662,8 @@ Crie o ficheiro `.github/workflows/exe.yml`. Ele manda um computador Windows do 
 ```yaml
 name: Gerar exe
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   exe:
     runs-on: windows-latest
@@ -542,6 +678,13 @@ jobs:
         with:
           name: Bolha
           path: dist/Bolha.exe
+      - name: Publicar versão
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=v$(node -p "require('./package.json').version")
+          gh release view "$V" >/dev/null 2>&1 || gh release create "$V" dist/Bolha.exe --title "Bolha $V" --generate-notes
 ```
 
 </details>
@@ -549,12 +692,16 @@ jobs:
 ### Passo 10: publicar no GitHub
 
 1. Crie um repositório chamado `Bolha`.
-2. Use **Add file → Upload files** para enviar `main.js`, `bubble.html`, `phone.html`, `package.json` e `iniciar.bat`.
+2. Use **Add file → Upload files** para enviar `main.js`, `bubble.html`, `phone.html`, `package.json` `iniciar.bat`, `app.html`, `textos.js`, `icon.png` e `LICENSE`.
 3. Use **Add file → Create new file**, escreva `.github/workflows/exe.yml` e cole o conteúdo.
 4. Grave com **Commit changes**.
 5. Acompanhe a geração em **Actions** e descarregue o artefacto quando aparecer o visto verde.
 
 Também pode gerar o `.exe` no seu PC com `npm run exe`; o resultado fica na pasta `dist`.
+
+### Publicar uma nova versão
+
+Aumente `version` no `package.json` (por exemplo, `1.2.0`) e envie as alterações. O fluxo cria a versão em **Releases**, e quem abrir uma versão antiga recebe o aviso.
 
 ## Configuração
 
@@ -573,6 +720,10 @@ As preferências, a chave e o certificado ficam na pasta de dados do programa, d
 ```
 Bolha/
 ├── .github/workflows/exe.yml   # gera o .exe
+├── app.html                    # janela com as páginas
+├── textos.js                   # textos PT e EN
+├── icon.png                    # ícone
+├── LICENSE                     # licença MIT
 ├── main.js                     # programa principal e servidor
 ├── bubble.html                 # a bolha no PC
 ├── phone.html                  # página do telemóvel
@@ -604,15 +755,15 @@ Não há testes automáticos no repositório. Antes de publicar uma versão, ver
 
 ## Segurança e privacidade
 
-O vídeo segue directamente pela rede local e o programa não o grava. O endereço do QR code contém uma chave secreta: **não o partilhe**. Use redes em que confia.
+O vídeo segue directamente pela rede local e o programa não o grava. Ao abrir, consulta o GitHub para procurar actualizações. Não há contas, publicidade nem estatísticas de uso. O endereço do QR code contém uma chave secreta: **não o partilhe**. Use redes em que confia.
 
 ## Roadmap
 
 - [x] Bolha flutuante com vários formatos
 - [x] Geração do `.exe` portátil configurada
-- [ ] Ícone próprio
+- [x] Ícone próprio
 - [ ] Capturas de ecrã e GIF de demonstração neste README
-- [ ] Versões publicadas em **Releases**
+- [x] Publicação em **Releases** configurada
 
 ## Como contribuir
 
@@ -624,11 +775,11 @@ O vídeo segue directamente pela rede local e o programa não o grava. O endere�
 
 ## Licença
 
-Ainda não foi escolhida uma licença, por isso não há autorização geral para reutilizar o código. Para escolher uma, veja [choosealicense.com](https://choosealicense.com/).
+Distribuído sob a licença MIT. Veja o ficheiro [LICENSE](./LICENSE).
 
 ## Autor e agradecimentos
 
-**Hélio Carlitos**: [@heliocarlitos](https://github.com/heliocarlitos)
+**Hélio Carlitos António**: [@heliocarlitos](https://github.com/heliocarlitos)
 
 Obrigado aos projectos Electron, `selfsigned`, `qrcode` e Shields.io.
 

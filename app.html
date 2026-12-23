@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8"><title>Bolha</title>
+<style>
+  body{margin:0;font:15px/1.5 system-ui;background:#0f2233;color:#eef6f5}
+  nav{display:flex;flex-wrap:wrap;gap:6px;padding:14px 18px;border-bottom:1px solid #5ee0c144}
+  button{font:14px system-ui;padding:7px 13px;border-radius:20px;border:1px solid #5ee0c1;background:none;color:inherit;cursor:pointer}
+  button.on{background:#5ee0c1;color:#0f2233}
+  main{padding:18px 26px}li,p{margin:0 0 10px}pre{white-space:pre-wrap;font-size:12px}
+  .qr{float:left;margin:0 24px 12px 0;width:230px;word-break:break-all;font-size:12px}.qr img{width:230px;border-radius:20px;display:block;margin-bottom:8px}
+  .logo{width:80px}
+</style>
+<nav></nav><main></main>
+<script>
+const { ipcRenderer: ipc } = require('electron'), fs = require('fs'), path = require('path'), T = require('./textos');
+let s, tab = 0, net = 0;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const btn = (text, onclick, on) => el('button', { textContent: text, onclick, className: on ? 'on' : '' });
+function draw() {
+  const t = T[s.lang], main = document.querySelector('main');
+  document.querySelector('nav').replaceChildren(...t.tabs.map((n, i) => btn(n, () => { tab = i; draw(); }, i === tab)));
+  const list = (t.pages[tab] || []).map(x => el(tab < 2 ? 'li' : 'p', { textContent: x }));
+  const body = tab < 2 ? [el('ol', {}, ...list)] : list;
+  if (tab === 0) {
+    const n = s.nets[net];
+    body.unshift(el('div', { className: 'qr' }, ...(n ? [el('img', { src: n.qr, alt: 'QR code' }), n.url, el('br'), ...s.nets.map((x, i) => btn(x.name, () => { net = i; draw(); }, i === net))] : [t.ui.nonet])));
+  }
+  if (tab === 2) body.push(
+    el('p', {}, t.ui.lang + ': ', ...['pt', 'en'].map(l => btn(l.toUpperCase(), () => ipc.send('lang', l), l === s.lang))),
+    el('p', {}, t.ui.zoom + ': ', btn('−', () => ipc.send('uizoom', -0.1)), btn('100%', () => ipc.send('uizoom', 0)), btn('+', () => ipc.send('uizoom', 0.1))),
+    el('p', {}, btn(t.menu.update, () => ipc.send('update'))));
+  if (tab === 3) {
+    body.unshift(el('img', { src: 'icon.png', className: 'logo', alt: 'Bolha' }), el('h2', { textContent: `Bolha · ${t.ui.version} ${s.version}` }));
+    body.push(btn(t.ui.project, () => ipc.send('project')));
+  }
+  if (tab === 6) body.push(el('pre', { textContent: fs.readFileSync(path.join(__dirname, 'LICENSE'), 'utf8') }));
+  main.replaceChildren(...body);
+}
+ipc.on('state', (_, state) => { s = state; draw(); });
+ipc.send('ready');
+</script>

@@ -1,6 +1,6 @@
 {
   "name": "bolha",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -19,15 +19,22 @@
     "productName": "Bolha",
     "files": [
       "main.js",
+      "app.html",
       "bubble.html",
       "phone.html",
+      "textos.js",
+      "icon.png",
+      "LICENSE",
       "package.json"
     ],
     "win": {
-      "target": "portable"
+      "target": "portable",
+      "icon": "icon.png"
     },
     "portable": {
       "artifactName": "Bolha.exe"
     }
-  }
+  },
+  "author": "Hélio Carlitos António",
+  "license": "MIT"
 }
