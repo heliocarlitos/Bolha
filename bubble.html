@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none}
+  #frame,#inner{width:100%;height:100%;box-sizing:border-box;overflow:hidden}
+  #frame{cursor:move}
+  #inner{position:relative;background:#10243a}
+  video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+  #msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;font:14px system-ui;padding:12%}
+  #msg[hidden]{display:none}
+  #bar{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:20px;background:#0f2233d9;opacity:0;pointer-events:none;transition:opacity .15s}
+  #frame:hover #bar{opacity:1;pointer-events:auto}
+  #bar button{width:26px;height:26px;border:0;border-radius:50%;background:none;color:#fff;font:17px/1 system-ui;cursor:pointer}
+  #bar button:hover{background:#5ee0c1;color:#0f2233}
+  .circulo,.circulo #inner{border-radius:50%}
+  .arredondado{border-radius:28px}.arredondado #inner{border-radius:23px}
+  .hexagono,.hexagono #inner{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+</style>
+<div id="frame"><div id="inner"><video autoplay muted playsinline></video><div id="msg">À espera do telemóvel…<br>(passe o rato para ver os botões)</div><div id="bar"><button data-a="small" title="Diminuir">−</button><button data-a="big" title="Aumentar">+</button><button data-a="next" title="Mudar formato">◇</button><button data-a="menu" title="Opções">⋯</button></div></div></div>
+<script>
+const { ipcRenderer: ipc } = require('electron');
+const frame = document.getElementById('frame'), video = document.querySelector('video'), msg = document.getElementById('msg');
+let pc;
+ipc.on('cfg', (_, c) => {
+  frame.className = c.shape;
+  frame.style.background = c.border || 'transparent';
+  frame.style.padding = c.border ? '5px' : '0';
+  video.style.transform = `scale(${c.zoom * (c.mirror ? -1 : 1)}, ${c.zoom})`;
+});
+ipc.on('offer', async (_, id, offer) => {
+  pc?.close();
+  const conn = pc = new RTCPeerConnection();
+  conn.ontrack = e => video.srcObject = e.streams[0];
+  conn.onconnectionstatechange = () => {
+    const ok = conn.connectionState === 'connected';
+    msg.hidden = ok;
+    if (ok) ipc.send('connected');
+    else msg.textContent = 'Sem ligação. Verifique o telemóvel.';
+  };
+  await conn.setRemoteDescription(offer);
+  await conn.setLocalDescription(await conn.createAnswer());
+  if (conn.iceGatheringState !== 'complete')
+    await new Promise(r => { conn.onicegatheringstatechange = () => conn.iceGatheringState === 'complete' && r(); setTimeout(r, 2000); });
+  ipc.send('answer', id, conn.localDescription);
+});
+frame.onpointerdown = e => { if (e.button === 0) { frame.setPointerCapture(e.pointerId); ipc.send('drag', true); } };
+frame.onpointerup = frame.onlostpointercapture = () => ipc.send('drag', false);
+frame.ondblclick = () => ipc.send('next');
+oncontextmenu = e => { e.preventDefault(); ipc.send('menu'); };
+onwheel = e => e.ctrlKey ? ipc.send('zoom', e.deltaY < 0 ? 0.1 : -0.1) : ipc.send('resize', e.deltaY < 0 ? 1.08 : 1 / 1.08);
+const bar = document.getElementById('bar');
+bar.onpointerdown = bar.ondblclick = e => e.stopPropagation();
+bar.onclick = e => {
+  const a = e.target.dataset.a;
+  if (a === 'next' || a === 'menu') ipc.send(a);
+  else if (a) ipc.send('resize', a === 'big' ? 1.15 : 1 / 1.15);
+};
+</script>

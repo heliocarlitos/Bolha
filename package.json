@@ -1,0 +1,33 @@
+{
+  "name": "bolha",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "exe": "electron-builder --win portable --publish never"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4",
+    "selfsigned": "2.4.1"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "local.bolha",
+    "productName": "Bolha",
+    "files": [
+      "main.js",
+      "bubble.html",
+      "phone.html",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable"
+    },
+    "portable": {
+      "artifactName": "Bolha.exe"
+    }
+  }
+}

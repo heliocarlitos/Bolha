@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bolha</title>
+<style>
+  body{margin:0;height:100dvh;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;padding:16px;background:#0f2233;color:#eef6f5;font:16px system-ui;text-align:center}
+  h1{margin:0;font-size:24px}
+  video{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:28px;background:#081520}
+  p{margin:0;min-height:2.6em}
+  nav{display:flex;gap:10px}
+  button{flex:1;font:600 17px system-ui;padding:16px;border-radius:40px;border:2px solid #5ee0c1;background:none;color:inherit}
+  #start{background:#5ee0c1;color:#0f2233}
+</style>
+<h1>Bolha</h1>
+<video autoplay muted playsinline></video>
+<p id="status" role="status">Toque em “Ligar câmara”.</p>
+<nav><button id="start">Ligar câmara</button><button id="flip">Trocar câmara</button></nav>
+<script>
+const $ = s => document.querySelector(s), say = t => $('#status').textContent = t;
+let facing = 'user', stream, pc, lock, busy, running;
+async function connect() {
+  if (busy) return;
+  busy = running = true;
+  try {
+    pc?.close();
+    stream?.getTracks().forEach(t => t.stop());
+    say('A abrir a câmara…');
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { facingMode: facing, width: { ideal: 4096 }, height: { ideal: 2160 }, frameRate: { ideal: 30 } } });
+    const track = stream.getVideoTracks()[0];
+    $('video').srcObject = stream;
+    const conn = pc = new RTCPeerConnection();
+    const sender = conn.addTransceiver(track, { direction: 'sendonly', streams: [stream] });
+    // H.264 usa o chip de vídeo do telemóvel: aguenta melhor alta resolução
+    const codecs = RTCRtpSender.getCapabilities?.('video')?.codecs;
+    if (codecs && sender.setCodecPreferences)
+      sender.setCodecPreferences([...codecs].sort((a, b) => /h264/i.test(b.mimeType) - /h264/i.test(a.mimeType)));
+    conn.onconnectionstatechange = () => {
+      const s = track.getSettings();
+      say(conn.connectionState === 'connected' ? `Ligado: ${s.width}×${s.height}. Deixe esta página aberta.` : 'Ligação: ' + conn.connectionState);
+      if (conn.connectionState === 'failed') setTimeout(connect, 2000);
+    };
+    await conn.setLocalDescription(await conn.createOffer());
+    if (conn.iceGatheringState !== 'complete')
+      await new Promise(r => { conn.onicegatheringstatechange = () => conn.iceGatheringState === 'complete' && r(); setTimeout(r, 2000); });
+    say('A ligar ao PC…');
+    const res = await fetch('/offer' + location.search, { method: 'POST', body: JSON.stringify(conn.localDescription) });
+    if (!res.ok) throw new Error('o PC recusou. Leia o QR code novamente');
+    await conn.setRemoteDescription(await res.json());
+    const p = sender.sender.getParameters();
+    p.degradationPreference = 'maintain-resolution';
+    if (p.encodings?.length) p.encodings[0].maxBitrate = 25e6;
+    await sender.sender.setParameters(p).catch(() => {});
+    lock = await navigator.wakeLock?.request('screen').catch(() => null);
+  } catch (e) { say('Erro: ' + e.message); }
+  finally { busy = false; }
+}
+$('#start').onclick = connect;
+$('#flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; connect(); };
+document.onvisibilitychange = () => { if (running && !document.hidden) connect(); };
+</script>
