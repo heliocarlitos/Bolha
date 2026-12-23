@@ -41,7 +41,8 @@ ipc.on('offer', async (_, id, offer) => {
   await conn.setLocalDescription(await conn.createAnswer());
   if (conn.iceGatheringState !== 'complete')
     await new Promise(r => { conn.onicegatheringstatechange = () => conn.iceGatheringState === 'complete' && r(); setTimeout(r, 2000); });
-  ipc.send('answer', id, conn.localDescription);
+  const { type, sdp } = conn.localDescription;
+  ipc.send('answer', id, { type, sdp }); // o IPC não copia o objecto original
 });
 frame.onpointerdown = e => { if (e.button === 0) { frame.setPointerCapture(e.pointerId); ipc.send('drag', true); } };
 frame.onpointerup = frame.onlostpointercapture = () => ipc.send('drag', false);
