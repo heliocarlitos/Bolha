@@ -1,5 +1,7 @@
 name: Gerar exe
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   exe:
     runs-on: windows-latest
@@ -14,3 +16,10 @@ jobs:
         with:
           name: Bolha
           path: dist/Bolha.exe
+      - name: Publicar versão
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=v$(node -p "require('./package.json').version")
+          gh release view "$V" >/dev/null 2>&1 || gh release create "$V" dist/Bolha.exe --title "Bolha $V" --generate-notes
